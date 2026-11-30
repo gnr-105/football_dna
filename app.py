@@ -35,34 +35,6 @@ TEAM_NAME_JA = {
     'Ukraine': 'ウクライナ'
 }
 
-# 英語国名 → 国旗アイコンの変換辞書
-TEAM_FLAG = {
-    'Albania': '🇦🇱',
-    'Austria': '🇦🇹',
-    'Belgium': '🇧🇪',
-    'Croatia': '🇭🇷',
-    'Czech Republic': '🇨🇿',
-    'Denmark': '🇩🇰',
-    'England': '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
-    'France': '🇫🇷',
-    'Georgia': '🇬🇪',
-    'Germany': '🇩🇪',
-    'Hungary': '🇭🇺',
-    'Italy': '🇮🇹',
-    'Netherlands': '🇳🇱',
-    'Poland': '🇵🇱',
-    'Portugal': '🇵🇹',
-    'Romania': '🇷🇴',
-    'Scotland': '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
-    'Serbia': '🇷🇸',
-    'Slovakia': '🇸🇰',
-    'Slovenia': '🇸🇮',
-    'Spain': '🇪🇸',
-    'Switzerland': '🇨🇭',
-    'Turkey': '🇹🇷',
-    'Ukraine': '🇺🇦'
-}
-
 # 1. CSVデータの読み込み
 @st.cache_data
 def load_data():
