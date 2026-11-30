@@ -1,3 +1,5 @@
+
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -7,10 +9,41 @@ import japanize_matplotlib
 # ページの基本設定
 st.set_page_config(page_title="代表チーム戦術DNA診断", layout="wide")
 
+# 英語国名 → 日本語国名の変換辞書（EURO 2024 全24カ国）
+TEAM_NAME_JA = {
+    'Albania': 'アルバニア',
+    'Austria': 'オーストリア',
+    'Belgium': 'ベルギー',
+    'Croatia': 'クロアチア',
+    'Czech Republic': 'チェコ',
+    'Denmark': 'デンマーク',
+    'England': 'イングランド',
+    'France': 'フランス',
+    'Georgia': 'ジョージア',
+    'Germany': 'ドイツ',
+    'Hungary': 'ハンガリー',
+    'Italy': 'イタリア',
+    'Netherlands': 'オランダ',
+    'Poland': 'ポーランド',
+    'Portugal': 'ポルトガル',
+    'Romania': 'ルーマニア',
+    'Scotland': 'スコットランド',
+    'Serbia': 'セルビア',
+    'Slovakia': 'スロバキア',
+    'Slovenia': 'スロベニア',
+    'Spain': 'スペイン',
+    'Switzerland': 'スイス',
+    'Turkey': 'トルコ',
+    'Ukraine': 'ウクライナ'
+}
+
 # 1. CSVデータの読み込み
 @st.cache_data
 def load_data():
-    return pd.read_csv('euro2024_dna_master.csv')
+    df = pd.read_csv('euro2024_dna_master.csv')
+    # 日本語名列を追加（辞書にない国が将来増えても英語名のまま表示される安全設計）
+    df['team_ja'] = df['team'].map(TEAM_NAME_JA).fillna(df['team'])
+    return df
 
 df = load_data()
 
@@ -19,12 +52,13 @@ st.title("⚽ 代表チーム「戦術DNA」診断アプリ（試作版）")
 st.write("UEFA EURO 2024の全試合データから、各国のプレースタイルを6角形で可視化します。")
 st.divider()
 
-# 3. 国を選ぶプルダウンメニュー
-team_list = sorted(df['team'].tolist())
-selected_team = st.selectbox("分析したい国を選んでください：", team_list, index=team_list.index('Spain'))
+# 3. 国を選ぶプルダウンメニュー（五十音順に並べて「スペイン」を初期選択）
+team_list = sorted(df['team_ja'].tolist())
+default_idx = team_list.index('スペイン') if 'スペイン' in team_list else 0
+selected_team = st.selectbox("分析したい国を選んでください：", team_list, index=default_idx)
 
 # 選ばれた国のデータを1行取り出す
-team_data = df[df['team'] == selected_team].iloc[0]
+team_data = df[df['team_ja'] == selected_team].iloc[0]
 
 # 4. 画面を左右2列に分ける
 col1, col2 = st.columns([1, 1.2])
