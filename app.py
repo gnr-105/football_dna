@@ -44,19 +44,6 @@ def load_data():
 
 df = load_data()
 
-# 2. タイトルと説明文
-st.title("⚽ 代表チーム「戦術DNA」診断アプリ")
-st.write("UEFA EURO 2024の全試合データから、各国のプレースタイルを6角形で可視化します。")
-st.divider()
-
-# 3. 国を選ぶプルダウンメニュー
-team_list = sorted(df['team_ja'].tolist())
-default_idx = team_list.index('スペイン') if 'スペイン' in team_list else 0
-selected_team = st.selectbox("分析したい国を選んでください：", team_list, index=default_idx)
-
-# 選ばれた国のデータを1行取り出す
-team_data = df[df['team_ja'] == selected_team].iloc[0]
-
 score_cols = [
     'Score_Possession(%)', 'Score_Dribbles_per_Game', 'Score_xG_per_Shot',
     'Score_Cross_Rate(%)', 'Score_Long_Ball_Rate(%)', 'Score_Def_Line_Height(m)'
@@ -66,88 +53,196 @@ labels = [
     'クロス攻撃率', 'ロングボール率', '守備ライン高さ'
 ]
 
-# 4. 画面を左右2列に分ける（上段：戦術タイプ・スタッツ / 6角形チャート）
-col1, col2 = st.columns([1, 1.2])
+# 2. タイトルとタブ切り替え
+st.title("⚽ 代表チーム「戦術DNA」診断＆対戦シミュレーター")
+st.write("UEFA EURO 2024の全試合データから、各国のプレースタイル分析と対戦シミュレーションを行います。")
 
-with col1:
-    st.subheader(f"🏳️ {selected_team} の戦術タイプ")
-    st.info(f"**【{team_data['Tactical_Type']}】**\n\n{team_data['Description']}")
-    
-    st.markdown("#### 📊 主な戦術スタッツ（1試合平均）")
-    m1, m2 = st.columns(2)
-    m1.metric("ボール支配率", f"{team_data['Possession(%)']:.1f} %")
-    m2.metric("守備ラインの高さ", f"{team_data['Def_Line_Height(m)']:.1f} m")
-    
-    m3, m4 = st.columns(2)
-    m3.metric("ロングボール率", f"{team_data['Long_Ball_Rate(%)']:.1f} %")
-    m4.metric("クロス攻撃率", f"{team_data['Cross_Rate(%)']:.1f} %")
-    
-    m5, m6 = st.columns(2)
-    m5.metric("ドリブル成功数", f"{team_data['Dribbles_per_Game']:.1f} 回")
-    m6.metric("決定機の質 (xG/本)", f"{team_data['xG_per_Shot']:.3f}")
+tab1, tab2 = st.tabs(["📊 1カ国 DNA分析", "⚔️ 2カ国 対戦シミュレーター"])
 
-with col2:
-    st.subheader("🕸️ 戦術DNA 6角形チャート")
-    
-    values = [team_data[c] for c in score_cols]
-    values += values[:1]
-    
-    avg_values = [df[c].mean() for c in score_cols]
-    avg_values += avg_values[:1]
-    
-    angles = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
-    angles += angles[:1]
-    
-    fig, ax = plt.subplots(figsize=(5.5, 5.5), subplot_kw=dict(polar=True))
-    ax.set_theta_offset(np.pi / 2)
-    ax.set_theta_direction(-1)
-    
-    ax.plot(angles, avg_values, color='gray', linestyle='--', linewidth=1, label='EURO平均')
-    ax.plot(angles, values, color='#E63946', linewidth=2.5, label=selected_team)
-    ax.fill(angles, values, color='#E63946', alpha=0.25)
-    
-    ax.set_thetagrids(np.degrees(angles[:-1]), labels, fontsize=10, fontweight='bold')
-    ax.set_ylim(0, 100)
-    ax.set_yticks([20, 40, 60, 80, 100])
-    ax.set_yticklabels(['20', '40', '60', '80', '100'], fontsize=8, color='gray')
-    ax.legend(loc='upper right', bbox_to_anchor=(1.25, 1.1))
-    
-    st.pyplot(fig)
+# ==========================================
+# タブ1：1カ国 DNA分析（＋似ている国 TOP3）
+# ==========================================
+with tab1:
+    team_list = sorted(df['team_ja'].tolist())
+    default_idx = team_list.index('スペイン') if 'スペイン' in team_list else 0
+    selected_team = st.selectbox("分析したい国を選んでください：", team_list, index=default_idx, key="single_team")
 
-# 5. 【新規追加】似ている戦術の国 TOP3（そっくり度ランキング）
-st.divider()
-st.subheader(f"🤝 {selected_team} と戦術DNAが似ている国 TOP3")
-st.caption("6角形チャートの形（全6指標のバランス）が近い代表チームを自動計算しています。")
+    team_data = df[df['team_ja'] == selected_team].iloc[0]
 
-# 選択した国の6指標ベクトル
-target_vec = np.array([team_data[c] for c in score_cols])
+    col1, col2 = st.columns([1, 1.2])
 
-# 他の全カ国との距離を計算して一致度（%）を算出
-sim_records = []
-for _, row in df.iterrows():
-    if row['team_ja'] == selected_team:
-        continue
-    other_vec = np.array([row[c] for c in score_cols])
-    # 6次元のユークリッド距離から一致度（0〜100%）へ変換
-    dist = np.linalg.norm(target_vec - other_vec)
-    similarity = np.clip(100 - (dist / 150.0 * 100), 0, 100)
-    sim_records.append({
-        'team_ja': row['team_ja'],
-        'similarity': similarity,
-        'type': row['Tactical_Type']
-    })
+    with col1:
+        st.subheader(f"🏳️ {selected_team} の戦術タイプ")
+        st.info(f"**【{team_data['Tactical_Type']}】**\n\n{team_data['Description']}")
+        
+        st.markdown("#### 📊 主な戦術スタッツ（1試合平均）")
+        m1, m2 = st.columns(2)
+        m1.metric("ボール支配率", f"{team_data['Possession(%)']:.1f} %")
+        m2.metric("守備ラインの高さ", f"{team_data['Def_Line_Height(m)']:.1f} m")
+        
+        m3, m4 = st.columns(2)
+        m3.metric("ロングボール率", f"{team_data['Long_Ball_Rate(%)']:.1f} %")
+        m4.metric("クロス攻撃率", f"{team_data['Cross_Rate(%)']:.1f} %")
+        
+        m5, m6 = st.columns(2)
+        m5.metric("ドリブル成功数", f"{team_data['Dribbles_per_Game']:.1f} 回")
+        m6.metric("決定機の質 (xG/本)", f"{team_data['xG_per_Shot']:.3f}")
 
-# 一致度が高い順に並べ替えて上位3カ国を取得
-top3 = sorted(sim_records, key=lambda x: x['similarity'], reverse=True)[:3]
+    with col2:
+        st.subheader("🕸️ 戦術DNA 6角形チャート")
+        values = [team_data[c] for c in score_cols] + [team_data[score_cols[0]]]
+        avg_values = [df[c].mean() for c in score_cols] + [df[score_cols[0]].mean()]
+        angles = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
+        angles += angles[:1]
+        
+        fig1, ax1 = plt.subplots(figsize=(5.5, 5.5), subplot_kw=dict(polar=True))
+        ax1.set_theta_offset(np.pi / 2)
+        ax1.set_theta_direction(-1)
+        
+        ax1.plot(angles, avg_values, color='gray', linestyle='--', linewidth=1, label='EURO平均')
+        ax1.plot(angles, values, color='#E63946', linewidth=2.5, label=selected_team)
+        ax1.fill(angles, values, color='#E63946', alpha=0.25)
+        
+        ax1.set_thetagrids(np.degrees(angles[:-1]), labels, fontsize=10, fontweight='bold')
+        ax1.set_ylim(0, 100)
+        ax1.set_yticks([20, 40, 60, 80, 100])
+        ax1.set_yticklabels(['20', '40', '60', '80', '100'], fontsize=8, color='gray')
+        ax1.legend(loc='upper right', bbox_to_anchor=(1.25, 1.1))
+        st.pyplot(fig1)
 
-# 3列のカード形式で表示
-sim_cols = st.columns(3)
-medals = ["🥇 1位", "🥈 2位", "🥉 3位"]
+    st.divider()
+    st.subheader(f"🤝 {selected_team} と戦術DNAが似ている国 TOP3")
+    st.caption("6角形チャートの形（全6指標のバランス）が近い代表チームを自動計算しています。")
 
-for i, item in enumerate(top3):
-    with sim_cols[i]:
-        st.metric(
-            label=f"{medals[i]}：{item['team_ja']}",
-            value=f"一致度 {item['similarity']:.1f}%"
-        )
-        st.caption(f"タイプ：{item['type']}")
+    target_vec = np.array([team_data[c] for c in score_cols])
+    sim_records = []
+    for _, row in df.iterrows():
+        if row['team_ja'] == selected_team:
+            continue
+        other_vec = np.array([row[c] for c in score_cols])
+        dist = np.linalg.norm(target_vec - other_vec)
+        similarity = np.clip(100 - (dist / 150.0 * 100), 0, 100)
+        sim_records.append({
+            'team_ja': row['team_ja'],
+            'similarity': similarity,
+            'type': row['Tactical_Type']
+        })
+
+    top3 = sorted(sim_records, key=lambda x: x['similarity'], reverse=True)[:3]
+    sim_cols = st.columns(3)
+    medals = ["🥇 1位", "🥈 2位", "🥉 3位"]
+
+    for i, item in enumerate(top3):
+        with sim_cols[i]:
+            st.metric(label=f"{medals[i]}：{item['team_ja']}", value=f"一致度 {item['similarity']:.1f}%")
+            st.caption(f"タイプ：{item['type']}")
+
+
+# ==========================================
+# タブ2：2カ国 対戦シミュレーター
+# ==========================================
+with tab2:
+    st.subheader("⚔️ 2カ国 戦術マッチアップ分析")
+    st.write("対戦させたい2カ国を選ぶと、6角形の重ね合わせと戦術的な見どころを表示します。")
+
+    sel_col1, sel_col2 = st.columns(2)
+    idx_a = team_list.index('スペイン') if 'スペイン' in team_list else 0
+    idx_b = team_list.index('チェコ') if 'チェコ' in team_list else 1
+
+    with sel_col1:
+        team_a = st.selectbox("🔴 チームA（赤）を選択：", team_list, index=idx_a, key="sim_team_a")
+    with sel_col2:
+        team_b = st.selectbox("🔵 チームB（青）を選択：", team_list, index=idx_b, key="sim_team_b")
+
+    if team_a == team_b:
+        st.warning("別の国同士を選ぶと戦術の違いが比較できます。")
+
+    data_a = df[df['team_ja'] == team_a].iloc[0]
+    data_b = df[df['team_ja'] == team_b].iloc[0]
+
+    sim_left, sim_right = st.columns([1.2, 1])
+
+    with sim_left:
+        # 2カ国重ね合わせ6角形チャート
+        val_a = [data_a[c] for c in score_cols] + [data_a[score_cols[0]]]
+        val_b = [data_b[c] for c in score_cols] + [data_b[score_cols[0]]]
+        angles = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
+        angles += angles[:1]
+
+        fig2, ax2 = plt.subplots(figsize=(5.5, 5.5), subplot_kw=dict(polar=True))
+        ax2.set_theta_offset(np.pi / 2)
+        ax2.set_theta_direction(-1)
+
+        # チームA（赤）
+        ax2.plot(angles, val_a, color='#E63946', linewidth=2.5, label=team_a)
+        ax2.fill(angles, val_a, color='#E63946', alpha=0.22)
+
+        # チームB（青）
+        ax2.plot(angles, val_b, color='#2563EB', linewidth=2.5, label=team_b)
+        ax2.fill(angles, val_b, color='#2563EB', alpha=0.22)
+
+        ax2.set_thetagrids(np.degrees(angles[:-1]), labels, fontsize=10, fontweight='bold')
+        ax2.set_ylim(0, 100)
+        ax2.set_yticks([20, 40, 60, 80, 100])
+        ax2.set_yticklabels(['20', '40', '60', '80', '100'], fontsize=8, color='gray')
+        ax2.legend(loc='upper right', bbox_to_anchor=(1.25, 1.1))
+        st.pyplot(fig2)
+
+    with sim_right:
+        st.markdown("#### 🔍 データから見る試合の見どころ")
+        highlights = []
+
+        # 1. ポゼッション構造の判定
+        poss_diff = data_a['Score_Possession(%)'] - data_b['Score_Possession(%)']
+        if abs(poss_diff) >= 25:
+            dom_team = team_a if poss_diff > 0 else team_b
+            def_team = team_b if poss_diff > 0 else team_a
+            highlights.append(f"**【矛と盾の構図】** ボールを握って押し込む**{dom_team}**に対し、**{def_team}**が自陣で耐えてカウンターを狙う展開が予想されます。")
+        elif data_a['Score_Possession(%)'] >= 65 and data_b['Score_Possession(%)'] >= 65:
+            highlights.append(f"**【主導権の奪い合い】** ともにボール保持を好むスタイル同士。中盤での主導権争いとプレス回避の質が勝敗を分けます。")
+
+        # 2. ハイライン vs ロングボールの判定
+        if data_a['Score_Def_Line_Height(m)'] >= 70 and data_b['Score_Long_Ball_Rate(%)'] >= 70:
+            highlights.append(f"**【ハイラインの裏狙い】** 守備ラインが高い**{team_a}**の背後へ、**{team_b}**がロングボールを蹴り込んで一発で裏を取れるかが最大の焦点です。")
+        elif data_b['Score_Def_Line_Height(m)'] >= 70 and data_a['Score_Long_Ball_Rate(%)'] >= 70:
+            highlights.append(f"**【ハイラインの裏狙い】** 守備ラインが高い**{team_b}**の背後へ、**{team_a}**がロングボールを蹴り込んで一発で裏を取れるかが最大の焦点です。")
+
+        # 3. 個人技ドリブル突破の判定
+        if data_a['Score_Dribbles_per_Game'] >= 75 or data_b['Score_Dribbles_per_Game'] >= 75:
+            drib_team = team_a if data_a['Score_Dribbles_per_Game'] >= data_b['Score_Dribbles_per_Game'] else team_b
+            highlights.append(f"**【個の打開力に注目】** **{drib_team}**のドリブル突破力が非常に高く、1対1の局面で守備ブロックをこじ開けられるかが鍵になります。")
+
+        # 4. サイド攻撃・クロス放り込みの判定
+        if data_a['Score_Cross_Rate(%)'] >= 75 or data_b['Score_Cross_Rate(%)'] >= 75:
+            cross_team = team_a if data_a['Score_Cross_Rate(%)'] >= data_b['Score_Cross_Rate(%)'] else team_b
+            highlights.append(f"**【サイドからの空中戦】** **{cross_team}**がサイドからクロスを多用するスタイルのため、ゴール前の高さと跳ね返しの攻防が増える試合になります。")
+
+        if not highlights:
+            highlights.append("**【互角の戦術戦】** 極端なスタイルの偏りが少ないため、セットプレーや一瞬の決定機（シュートの質）をモノにした方が勝利に近づきます。")
+
+        for h in highlights:
+            st.success(h)
+
+        st.markdown("#### 📋 戦術タイプ ＆ スタッツ比較")
+        comp_df = pd.DataFrame({
+            '指標': ['戦術タイプ', 'ボール支配率', '守備ライン高さ', 'ロングボール率', 'クロス攻撃率', 'ドリブル成功数', '決定機の質(xG)'],
+            f'🔴 {team_a}': [
+                data_a['Tactical_Type'],
+                f"{data_a['Possession(%)']:.1f}%",
+                f"{data_a['Def_Line_Height(m)']:.1f}m",
+                f"{data_a['Long_Ball_Rate(%)']:.1f}%",
+                f"{data_a['Cross_Rate(%)']:.1f}%",
+                f"{data_a['Dribbles_per_Game']:.1f}回",
+                f"{data_a['xG_per_Shot']:.3f}"
+            ],
+            f'🔵 {team_b}': [
+                data_b['Tactical_Type'],
+                f"{data_b['Possession(%)']:.1f}%",
+                f"{data_b['Def_Line_Height(m)']:.1f}m",
+                f"{data_b['Long_Ball_Rate(%)']:.1f}%",
+                f"{data_b['Cross_Rate(%)']:.1f}%",
+                f"{data_b['Dribbles_per_Game']:.1f}回",
+                f"{data_b['xG_per_Shot']:.3f}"
+            ]
+        })
+        st.dataframe(comp_df, hide_index=True, use_container_width=True)
