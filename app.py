@@ -254,7 +254,7 @@ with tab2:
         st.markdown("#### ・戦術タイプ ＆ スタッツ比較")
         comp_df = pd.DataFrame({
             '指標': ['戦術タイプ', 'ボール支配率', '守備ライン高さ', 'ロングボール率', 'クロス攻撃率', 'ドリブル成功数', '決定機の質(xG)'],
-            f'・{data_a["team_display"]}': [
+            f'{data_a["team_display"]}': [
                 data_a['Tactical_Type'],
                 f"{data_a['Possession(%)']:.1f}%",
                 f"{data_a['Def_Line_Height(m)']:.1f}m",
