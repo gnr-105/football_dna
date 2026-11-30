@@ -2,12 +2,10 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import japanize_matplotlib
 
 # ページの基本設定
 st.set_page_config(page_title="代表チーム戦術DNA診断", layout="wide")
-
-# 日本語フォントの設定
-plt.rcParams['font.sans-serif'] = ['Hiragino Sans', 'Yu Gothic', 'Meiryo', 'MS Gothic', 'sans-serif']
 
 # 1. CSVデータの読み込み
 @st.cache_data
