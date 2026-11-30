@@ -1,5 +1,3 @@
-
-
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -41,18 +39,17 @@ TEAM_NAME_JA = {
 @st.cache_data
 def load_data():
     df = pd.read_csv('euro2024_dna_master.csv')
-    # 日本語名列を追加（辞書にない国が将来増えても英語名のまま表示される安全設計）
     df['team_ja'] = df['team'].map(TEAM_NAME_JA).fillna(df['team'])
     return df
 
 df = load_data()
 
 # 2. タイトルと説明文
-st.title("⚽ 代表チーム「戦術DNA」診断アプリ（試作版）")
+st.title("⚽ 代表チーム「戦術DNA」診断アプリ")
 st.write("UEFA EURO 2024の全試合データから、各国のプレースタイルを6角形で可視化します。")
 st.divider()
 
-# 3. 国を選ぶプルダウンメニュー（五十音順に並べて「スペイン」を初期選択）
+# 3. 国を選ぶプルダウンメニュー
 team_list = sorted(df['team_ja'].tolist())
 default_idx = team_list.index('スペイン') if 'スペイン' in team_list else 0
 selected_team = st.selectbox("分析したい国を選んでください：", team_list, index=default_idx)
@@ -60,7 +57,16 @@ selected_team = st.selectbox("分析したい国を選んでください：", te
 # 選ばれた国のデータを1行取り出す
 team_data = df[df['team_ja'] == selected_team].iloc[0]
 
-# 4. 画面を左右2列に分ける
+score_cols = [
+    'Score_Possession(%)', 'Score_Dribbles_per_Game', 'Score_xG_per_Shot',
+    'Score_Cross_Rate(%)', 'Score_Long_Ball_Rate(%)', 'Score_Def_Line_Height(m)'
+]
+labels = [
+    'ボール支配率', 'ドリブル突破力', '決定機の質(xG)',
+    'クロス攻撃率', 'ロングボール率', '守備ライン高さ'
+]
+
+# 4. 画面を左右2列に分ける（上段：戦術タイプ・スタッツ / 6角形チャート）
 col1, col2 = st.columns([1, 1.2])
 
 with col1:
@@ -82,15 +88,6 @@ with col1:
 
 with col2:
     st.subheader("🕸️ 戦術DNA 6角形チャート")
-    
-    score_cols = [
-        'Score_Possession(%)', 'Score_Dribbles_per_Game', 'Score_xG_per_Shot',
-        'Score_Cross_Rate(%)', 'Score_Long_Ball_Rate(%)', 'Score_Def_Line_Height(m)'
-    ]
-    labels = [
-        'ボール支配率', 'ドリブル突破力', '決定機の質(xG)',
-        'クロス攻撃率', 'ロングボール率', '守備ライン高さ'
-    ]
     
     values = [team_data[c] for c in score_cols]
     values += values[:1]
@@ -116,3 +113,41 @@ with col2:
     ax.legend(loc='upper right', bbox_to_anchor=(1.25, 1.1))
     
     st.pyplot(fig)
+
+# 5. 【新規追加】似ている戦術の国 TOP3（そっくり度ランキング）
+st.divider()
+st.subheader(f"🤝 {selected_team} と戦術DNAが似ている国 TOP3")
+st.caption("6角形チャートの形（全6指標のバランス）が近い代表チームを自動計算しています。")
+
+# 選択した国の6指標ベクトル
+target_vec = np.array([team_data[c] for c in score_cols])
+
+# 他の全カ国との距離を計算して一致度（%）を算出
+sim_records = []
+for _, row in df.iterrows():
+    if row['team_ja'] == selected_team:
+        continue
+    other_vec = np.array([row[c] for c in score_cols])
+    # 6次元のユークリッド距離から一致度（0〜100%）へ変換
+    dist = np.linalg.norm(target_vec - other_vec)
+    similarity = np.clip(100 - (dist / 150.0 * 100), 0, 100)
+    sim_records.append({
+        'team_ja': row['team_ja'],
+        'similarity': similarity,
+        'type': row['Tactical_Type']
+    })
+
+# 一致度が高い順に並べ替えて上位3カ国を取得
+top3 = sorted(sim_records, key=lambda x: x['similarity'], reverse=True)[:3]
+
+# 3列のカード形式で表示
+sim_cols = st.columns(3)
+medals = ["🥇 1位", "🥈 2位", "🥉 3位"]
+
+for i, item in enumerate(top3):
+    with sim_cols[i]:
+        st.metric(
+            label=f"{medals[i]}：{item['team_ja']}",
+            value=f"一致度 {item['similarity']:.1f}%"
+        )
+        st.caption(f"タイプ：{item['type']}")
