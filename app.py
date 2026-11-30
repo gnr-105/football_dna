@@ -263,7 +263,7 @@ with tab2:
                 f"{data_a['Dribbles_per_Game']:.1f}回",
                 f"{data_a['xG_per_Shot']:.3f}"
             ],
-            f'・ {data_b["team_display"]}': [
+            f'{data_b["team_display"]}': [
                 data_b['Tactical_Type'],
                 f"{data_b['Possession(%)']:.1f}%",
                 f"{data_b['Def_Line_Height(m)']:.1f}m",
