@@ -57,7 +57,7 @@ labels = [
 st.title("⚽ 代表チーム「戦術DNA」診断＆対戦シミュレーター")
 st.write("UEFA EURO 2024の全試合データから、各国のプレースタイル分析と対戦シミュレーションを行います。")
 
-tab1, tab2 = st.tabs(["📊 1カ国 DNA分析", "⚔️ 2カ国 対戦シミュレーター"])
+tab1, tab2 = st.tabs([" 1カ国 DNA分析", " 2カ国 対戦シミュレーター"])
 
 # ==========================================
 # タブ1：1カ国 DNA分析（＋似ている国 TOP3）
@@ -72,10 +72,10 @@ with tab1:
     col1, col2 = st.columns([1, 1.2])
 
     with col1:
-        st.subheader(f"🏳️ {selected_team} の戦術タイプ")
+        st.subheader(f"{selected_team} の戦術タイプ")
         st.info(f"**【{team_data['Tactical_Type']}】**\n\n{team_data['Description']}")
         
-        st.markdown("#### 📊 主な戦術スタッツ（1試合平均）")
+        st.markdown("#### 主な戦術スタッツ（1試合平均）")
         m1, m2 = st.columns(2)
         m1.metric("ボール支配率", f"{team_data['Possession(%)']:.1f} %")
         m2.metric("守備ラインの高さ", f"{team_data['Def_Line_Height(m)']:.1f} m")
@@ -89,7 +89,7 @@ with tab1:
         m6.metric("決定機の質 (xG/本)", f"{team_data['xG_per_Shot']:.3f}")
 
     with col2:
-        st.subheader("🕸️ 戦術DNA 6角形チャート")
+        st.subheader(" 戦術DNA 6角形チャート")
         values = [team_data[c] for c in score_cols] + [team_data[score_cols[0]]]
         avg_values = [df[c].mean() for c in score_cols] + [df[score_cols[0]].mean()]
         angles = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
@@ -111,7 +111,7 @@ with tab1:
         st.pyplot(fig1)
 
     st.divider()
-    st.subheader(f"🤝 {selected_team} と戦術DNAが似ている国 TOP3")
+    st.subheader(f" {selected_team} と戦術DNAが似ている国 TOP3")
     st.caption("6角形チャートの形（全6指標のバランス）が近い代表チームを自動計算しています。")
 
     target_vec = np.array([team_data[c] for c in score_cols])
@@ -134,7 +134,7 @@ with tab1:
 
     for i, item in enumerate(top3):
         with sim_cols[i]:
-            st.metric(label=f"{medals[i]}：{item['team_ja']}", value=f"一致度 {item['similarity']:.1f}%")
+            st.metric(label=f"{medals[i]}：{item['team_ja']}", value=f" {item['similarity']:.1f}%")
             st.caption(f"タイプ：{item['type']}")
 
 
@@ -142,7 +142,7 @@ with tab1:
 # タブ2：2カ国 対戦シミュレーター
 # ==========================================
 with tab2:
-    st.subheader("⚔️ 2カ国 戦術マッチアップ分析")
+    st.subheader("2カ国 戦術マッチアップ分析")
     st.write("対戦させたい2カ国を選ぶと、6角形の重ね合わせと戦術的な見どころを表示します。")
 
     sel_col1, sel_col2 = st.columns(2)
