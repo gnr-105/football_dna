@@ -68,8 +68,8 @@ TEAM_FLAG = {
 def load_data():
     df = pd.read_csv('euro2024_dna_master.csv')
     df['team_ja'] = df['team'].map(TEAM_NAME_JA).fillna(df['team'])
-    df['icon'] = df['team'].map(TEAM_ICON).fillna('🏳️')
-    df['team_display'] = df['icon'] + ' ' + df['team_ja']
+    df['flag'] = df['team'].map(TEAM_FLAG).fillna('🏳️')
+    df['team_display'] = df['flag'] + ' ' + df['team_ja']
     return df
 
 df = load_data()
@@ -87,7 +87,7 @@ labels = [
 st.title("⚽ 代表チーム「戦術DNA」診断＆対戦シミュレーター")
 st.write("UEFA EURO 2024の全試合データから、各国のプレースタイル分析と対戦シミュレーションを行います。")
 
-tab1, tab2 = st.tabs(["・1カ国 DNA分析", "・2カ国 対戦シミュレーター"])
+tab1, tab2 = st.tabs(["📊 1カ国 DNA分析", "⚔️ 2カ国 対戦シミュレーター"])
 
 # 五十音順で並べた表示用リストを作成
 df_sorted = df.sort_values('team_ja')
@@ -97,7 +97,7 @@ team_display_list = df_sorted['team_display'].tolist()
 # タブ1：1カ国 DNA分析（＋似ている国 TOP3）
 # ==========================================
 with tab1:
-    default_idx = team_display_list.index('🐂 スペイン') if '🐂 スペイン' in team_display_list else 0
+    default_idx = team_display_list.index('🇪🇸 スペイン') if '🇪🇸 スペイン' in team_display_list else 0
     selected_display = st.selectbox("分析したい国を選んでください：", team_display_list, index=default_idx, key="single_team")
 
     team_data = df[df['team_display'] == selected_display].iloc[0]
@@ -145,7 +145,7 @@ with tab1:
         st.pyplot(fig1)
 
     st.divider()
-    st.subheader(f"・{team_data['team_display']} と戦術DNAが似ている国 TOP3")
+    st.subheader(f"🤝 {team_data['team_display']} と戦術DNAが似ている国 TOP3")
     st.caption("6角形チャートの形（全6指標のバランス）が近い代表チームを自動計算しています。")
 
     target_vec = np.array([team_data[c] for c in score_cols])
@@ -180,13 +180,13 @@ with tab2:
     st.write("対戦させたい2カ国を選ぶと、6角形の重ね合わせと戦術的な見どころを表示します。")
 
     sel_col1, sel_col2 = st.columns(2)
-    idx_a = team_display_list.index('🐂 スペイン') if '🐂 スペイン' in team_display_list else 0
-    idx_b = team_display_list.index('🐻‍❄️ チェコ') if '🐻‍❄️ チェコ' in team_display_list else 1
+    idx_a = team_display_list.index('🇪🇸 スペイン') if '🇪🇸 スペイン' in team_display_list else 0
+    idx_b = team_display_list.index('🇨🇿 チェコ') if '🇨🇿 チェコ' in team_display_list else 1
 
     with sel_col1:
-        disp_a = st.selectbox("・チームA（赤）を選択：", team_display_list, index=idx_a, key="sim_team_a")
+        disp_a = st.selectbox("🔴 チームA（赤）を選択：", team_display_list, index=idx_a, key="sim_team_a")
     with sel_col2:
-        disp_b = st.selectbox("・ チームB（青）を選択：", team_display_list, index=idx_b, key="sim_team_b")
+        disp_b = st.selectbox("🔵 チームB（青）を選択：", team_display_list, index=idx_b, key="sim_team_b")
 
     if disp_a == disp_b:
         st.warning("別の国同士を選ぶと戦術の違いが比較できます。")
@@ -221,7 +221,7 @@ with tab2:
         st.pyplot(fig2)
 
     with sim_right:
-        st.markdown("#### ・データから見る試合の見どころ")
+        st.markdown("#### 🔍 データから見る試合の見どころ")
         highlights = []
 
         poss_diff = data_a['Score_Possession(%)'] - data_b['Score_Possession(%)']
@@ -251,10 +251,10 @@ with tab2:
         for h in highlights:
             st.success(h)
 
-        st.markdown("#### ・戦術タイプ ＆ スタッツ比較")
+        st.markdown("#### 📋 戦術タイプ ＆ スタッツ比較")
         comp_df = pd.DataFrame({
             '指標': ['戦術タイプ', 'ボール支配率', '守備ライン高さ', 'ロングボール率', 'クロス攻撃率', 'ドリブル成功数', '決定機の質(xG)'],
-            f'{data_a["team_display"]}': [
+            f'🔴 {data_a["team_display"]}': [
                 data_a['Tactical_Type'],
                 f"{data_a['Possession(%)']:.1f}%",
                 f"{data_a['Def_Line_Height(m)']:.1f}m",
@@ -263,7 +263,7 @@ with tab2:
                 f"{data_a['Dribbles_per_Game']:.1f}回",
                 f"{data_a['xG_per_Shot']:.3f}"
             ],
-            f'{data_b["team_display"]}': [
+            f'🔵 {data_b["team_display"]}': [
                 data_b['Tactical_Type'],
                 f"{data_b['Possession(%)']:.1f}%",
                 f"{data_b['Def_Line_Height(m)']:.1f}m",
