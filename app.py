@@ -54,7 +54,7 @@ st.divider()
 
 # 3. 国を選ぶプルダウンメニュー（五十音順に並べて「スペイン」を初期選択）
 team_list = sorted(df['team_ja'].tolist())
-default_idx = team_list.index('') if '' in team_list else 0
+default_idx = team_list.index('Spain') if 'スペイン' in team_list else 0
 selected_team = st.selectbox("分析したい国を選んでください：", team_list, index=default_idx)
 
 # 選ばれた国のデータを1行取り出す
