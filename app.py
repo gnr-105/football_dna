@@ -201,22 +201,22 @@ with tab2:
             dom_team = data_a['team_display'] if poss_diff > 0 else data_b['team_display']
             def_team = data_b['team_display'] if poss_diff > 0 else data_a['team_display']
             highlights.append(f"**【矛と盾の構図】** ボールを握って押し込む**{dom_team}**に対し、
-            　**{def_team}**が自陣で耐えてカウンターを狙う展開が予想されます。")
+            **{def_team}**が自陣で耐えてカウンターを狙う展開が予想されます。")
         elif data_a['Score_Possession(%)'] >= 65 and data_b['Score_Possession(%)'] >= 65:
             highlights.append(f"**【主導権の奪い合い】** ともにボール保持を好むスタイル同士。
-            　中盤での主導権争いとプレス回避の質が勝敗を分けます。")
+            中盤での主導権争いとプレス回避の質が勝敗を分けます。")
 
         if data_a['Score_Def_Line_Height(m)'] >= 70 and data_b['Score_Long_Ball_Rate(%)'] >= 70:
             highlights.append(f"**【ハイラインの裏狙い】** 守備ラインが高い**{data_a['team_display']}**の背後へ、
-            　**{data_b['team_display']}**がロングボールを蹴り込んで一発で裏を取れるかが最大の焦点です。")
+            **{data_b['team_display']}**がロングボールを蹴り込んで一発で裏を取れるかが最大の焦点です。")
         elif data_b['Score_Def_Line_Height(m)'] >= 70 and data_a['Score_Long_Ball_Rate(%)'] >= 70:
             highlights.append(f"**【ハイラインの裏狙い】** 守備ラインが高い**{data_b['team_display']}**の背後へ、
-            　**{data_a['team_display']}**がロングボールを蹴り込んで一発で裏を取れるかが最大の焦点です。")
+            **{data_a['team_display']}**がロングボールを蹴り込んで一発で裏を取れるかが最大の焦点です。")
 
         if data_a['Score_Dribbles_per_Game'] >= 75 or data_b['Score_Dribbles_per_Game'] >= 75:
             drib_team = data_a['team_display'] if data_a['Score_Dribbles_per_Game'] >= data_b['Score_Dribbles_per_Game'] else data_b['team_display']
             highlights.append(f"**【個の打開力に注目】** **{drib_team}**のドリブル突破力が非常に高く、
-            　1対1の局面で守備ブロックをこじ開けられるかが鍵になります。")
+            1対1の局面で守備ブロックをこじ開けられるかが鍵になります。")
 
         if data_a['Score_Cross_Rate(%)'] >= 75 or data_b['Score_Cross_Rate(%)'] >= 75:
             cross_team = data_a['team_display'] if data_a['Score_Cross_Rate(%)'] >= data_b['Score_Cross_Rate(%)'] else data_b['team_display']
@@ -225,7 +225,7 @@ with tab2:
 
         if not highlights:
             highlights.append("**【互角の戦術戦】** 極端なスタイルの偏りが少ないため、
-            　セットプレーや一瞬の決定機（シュートの質）をモノにした方が勝利に近づきます。")
+            セットプレーや一瞬の決定機（シュートの質）をモノにした方が勝利に近づきます。")
 
         for h in highlights:
             st.success(h)
