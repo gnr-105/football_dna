@@ -39,7 +39,7 @@ TEAM_NAME_JA = {
 @st.cache_data
 def load_data():
     df = pd.read_csv('euro2024_dna_master.csv')
-    df['team_ja'] = df['team'].map(TEAM_NAME_JA).fillna(df['team']
+    df['team_ja'] = df['team'].map(TEAM_NAME_JA).fillna(df['team'])
      df['flag'] = df['team'].map(TEAM_FLAG).fillna('🏳️')                                                    
     df['team_display'] = df['flag'] + ' ' + df['team_ja']
     return df
